@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Asisteo - Manual del Desarrollador</title>
+  <!-- Tailwind CSS CDN para renderizado premium -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Outfit', sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen pb-16">
+
+  <!-- Cabecera -->
+  <header class="bg-white border-b border-slate-100 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-4xl mx-auto px-6 h-20 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="bg-blue-600 text-white font-extrabold px-3 py-1.5 rounded-xl text-lg shadow-md">D</span>
+        <div>
+          <span class="font-extrabold text-slate-800 text-lg block tracking-tight">Asisteo Docs</span>
+          <span class="text-xs text-slate-400 font-semibold uppercase tracking-wider block -mt-1">Guías Técnicas</span>
+        </div>
+      </div>
+      <a href="../README.md" class="text-xs font-bold text-blue-600 hover:underline">Volver al Proyecto</a>
+    </div>
+  </header>
+
+  <!-- Contenedor Principal -->
+  <main class="max-w-4xl mx-auto px-6 mt-10">
+    <div class="bg-white rounded-3xl border border-slate-100 p-8 md:p-12 shadow-xl shadow-slate-200/40">
+      
+      <!-- Título de la Guía -->
+      <div class="border-b border-slate-100 pb-6 mb-8">
+        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-100 uppercase tracking-wider mb-3">
+          Guía del Programador
+        </span>
+        <h1 class="text-3xl md:text-4xl font-black text-slate-900 tracking-tight leading-tight">
+          Manual del Desarrollador - Asisteo
+        </h1>
+        <p class="text-slate-500 font-medium mt-2">
+          Detalles de arquitectura, esquema relacional, políticas de seguridad RLS e integraciones del MVP.
+        </p>
+      </div>
+
+      <!-- Tabla de Contenidos Rápida -->
+      <div class="bg-slate-50 border border-slate-100 rounded-2xl p-6 mb-10">
+        <h3 class="font-bold text-sm text-slate-700 uppercase tracking-wider mb-3">Índice Técnico</h3>
+        <ul class="space-y-1.5 text-sm font-semibold text-blue-600">
+          <li><a href="#arquitectura" class="hover:underline">1. Estructura de Carpetas por Features</a></li>
+          <li><a href="#fechas" class="hover:underline">2. Control de Zona Horaria (DATE vs Timestamp)</a></li>
+          <li><a href="#seguridad" class="hover:underline">3. Políticas de Seguridad Supabase (RLS)</a></li>
+          <li><a href="#cron" class="hover:underline">4. Tarea Programable (API Cron Job)</a></li>
+          <li><a href="#stripe" class="hover:underline">5. Integración y Preparación con Stripe</a></li>
+        </ul>
+      </div>
+
+      <!-- Contenido en Secciones -->
+      <article class="space-y-12">
+        
+        <!-- Sección 1 -->
+        <section id="arquitectura" class="scroll-mt-24 space-y-4">
+          <h2 class="text-xl md:text-2xl font-extrabold text-slate-900 flex items-center space-x-2">
+            <span class="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center text-sm font-black">1</span>
+            <span>Estructura de Carpetas por Features</span>
+          </h2>
+          <p class="text-slate-600 leading-relaxed text-sm">
+            Para mantener el código ordenado, estructurado y desacoplado, los archivos de lógica y vistas de negocio se dividen por <strong>características (features)</strong> dentro de la carpeta <code class="bg-slate-100 px-1 py-0.5 rounded font-mono text-xs">src/features/</code>:
+          </p>
+          <pre class="bg-slate-900 text-slate-200 p-5 rounded-2xl text-xs font-mono overflow-x-auto leading-relaxed">
+src/features/
+├── alumnos/          # Listados, inserciones, soft delete e inscripciones
+├── asistencia/       # Pase de lista de 3 estados, llamadas a WhatsApp Web
+├── autenticacion/    # Registro de academia y perfiles, login y cookies
+├── configuracion/    # Días de reinicio de cobros y simulación Stripe
+└── estadisticas/     # Agregados y contadores para KPIs del panel
+          </pre>
+        </section>
+
+        <!-- Sección 2 -->
+        <section id="fechas" class="scroll-mt-24 space-y-4">
+          <h2 class="text-xl md:text-2xl font-extrabold text-slate-900 flex items-center space-x-2">
+            <span class="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center text-sm font-black">2</span>
+            <span>Control de Zona Horaria (DATE vs Timestamp)</span>
+          </h2>
+          <p class="text-slate-600 leading-relaxed text-sm">
+            Para evitar que la hora UTC de Supabase cause problemas de cambio de día al guardar asistencias en horas de la tarde, se ha implementado la siguiente solución:
+          </p>
+          <ul class="list-disc pl-5 text-slate-600 text-sm space-y-1">
+            <li><strong>Frontend:</strong> El pase de lista obtiene la fecha local del navegador del profesor y la envía formateada como texto plano: <code class="bg-slate-100 px-1 py-0.5 rounded text-xs font-mono">AAAA-MM-DD</code>.</li>
+            <li><strong>Base de Datos:</strong> La columna <code class="bg-slate-100 px-1 py-0.5 rounded text-xs font-mono">fecha</code> en la tabla <code class="bg-slate-100 px-1 py-0.5 rounded text-xs font-mono">registros_asistencia</code> es de tipo <strong><code class="text-blue-600 font-mono">DATE</code> puro</strong>. Se almacena literalmente como cadena de texto, garantizando que el día nunca cambie tras procesos de conversión de zona horaria.</li>
+          </ul>
+        </section>
+
+        <!-- Seccion 3 -->
+        <section id="seguridad" class="scroll-mt-24 space-y-4">
+          <h2 class="text-xl md:text-2xl font-extrabold text-slate-900 flex items-center space-x-2">
+            <span class="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center text-sm font-black">3</span>
+            <span>Políticas de Seguridad Supabase (RLS)</span>
+          </h2>
+          <p class="text-slate-600 leading-relaxed text-sm">
+            Todas las tablas tienen habilitado Row Level Security (RLS) para proteger los datos multi-tenant. Para resolver la recursión y centralizar los privilegios, se emplean dos funciones creadas con privilegios elevados:
+          </p>
+          <pre class="bg-slate-900 text-slate-200 p-5 rounded-2xl text-xs font-mono overflow-x-auto leading-relaxed">
+-- Devuelve el ID de academia del perfil logueado
+CREATE OR REPLACE FUNCTION obtener_mi_academia_id()
+RETURNS UUID AS $$
+BEGIN
+  RETURN (SELECT academia_id FROM usuarios WHERE id = auth.uid() AND activo = TRUE);
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+          </pre>
+          <p class="text-slate-600 leading-relaxed text-sm">
+            Las políticas aplican restricciones basadas en el rol. Por ejemplo, los profesores solo pueden visualizar los grupos en los que están asignados como docentes:
+          </p>
+          <pre class="bg-slate-900 text-slate-200 p-5 rounded-2xl text-xs font-mono overflow-x-auto leading-relaxed">
+CREATE POLICY ver_clases ON clases
+  FOR SELECT USING (
+    academia_id = obtener_mi_academia_id() AND (
+      obtener_mi_rol() = 'administrador' OR profesor_id = auth.uid()
+    )
+  );
+          </pre>
+        </section>
+
+        <!-- Seccion 4 -->
+        <section id="cron" class="scroll-mt-24 space-y-4">
+          <h2 class="text-xl md:text-2xl font-extrabold text-slate-900 flex items-center space-x-2">
+            <span class="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center text-sm font-black">4</span>
+            <span>Tarea Programable (API Cron Job)</span>
+          </h2>
+          <p class="text-slate-600 leading-relaxed text-sm">
+            El reinicio automático mensual se maneja mediante el endpoint GET <code class="bg-slate-100 px-1 py-0.5 rounded font-mono text-xs">/api/tareas/reiniciar-impagos</code>.
+          </p>
+          <p class="text-slate-600 leading-relaxed text-sm">
+            Este servicio puede llamarse a diario mediante un planificador (cron) externo. Lee el día actual del mes, busca las academias asociadas a ese día y actualiza los pagos de sus alumnos a "impago".
+          </p>
+          <div class="bg-amber-50/50 border border-amber-100 rounded-2xl p-5 text-sm text-slate-700">
+            <p class="font-bold text-amber-800">⚠️ Recomendación de Seguridad</p>
+            <p class="mt-1">
+              En entornos de producción, es imprescindible proteger este endpoint validando un token de autorización en las cabeceras (ej. `Authorization: Bearer token_secreto`) o configurando claves de firma en el middleware para evitar reinicios de cobros maliciosos.
+            </p>
+          </div>
+        </section>
+
+        <!-- Seccion 5 -->
+        <section id="stripe" class="scroll-mt-24 space-y-4">
+          <h2 class="text-xl md:text-2xl font-extrabold text-slate-900 flex items-center space-x-2">
+            <span class="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center text-sm font-black">5</span>
+            <span>Integración y Preparación con Stripe</span>
+          </h2>
+          <p class="text-slate-600 leading-relaxed text-sm">
+            La tabla de base de datos <code class="bg-slate-100 px-1 py-0.5 rounded font-mono text-xs">academias</code> ya incluye los campos de suscripción de Stripe (<code class="bg-slate-100 px-1.5 py-0.5 rounded text-xs font-mono">stripe_status</code>, <code class="bg-slate-100 px-1.5 py-0.5 rounded text-xs font-mono">stripe_customer_id</code>, etc.).
+          </p>
+          <p class="text-slate-600 leading-relaxed text-sm">
+            Para finalizar la integración del SaaS:
+          </p>
+          <ol class="list-decimal pl-5 text-slate-600 text-sm space-y-2">
+            <li>Instala el SDK de Stripe: <code class="bg-slate-100 px-1 py-0.5 font-mono text-xs">npm install stripe</code>.</li>
+            <li>Crea una API route en tu Next.js para escuchar el webhook de Stripe y actualiza los registros de tu base de datos cuando la suscripción cambie en la pasarela.</li>
+            <li>El layout del dashboard de Next.js ya está configurado para mostrar dinámicamente si la academia tiene suscripción activa o expirada en base al campo <code class="bg-slate-100 px-1.5 py-0.5 rounded text-xs font-mono">stripe_status</code>.</li>
+          </ol>
+        </section>
+
+      </article>
+
+    </div>
+  </main>
+
+  <!-- Pie de página -->
+  <footer class="text-center text-xs text-slate-400 font-semibold mt-10">
+    <p>© Asisteo Docs. Manual Técnico para Desarrolladores.</p>
+  </footer>
+
+</body>
+</html>

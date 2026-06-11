@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Asisteo - Manual de Usuario Principal</title>
+  <!-- Tailwind CSS CDN para renderizado premium -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Outfit', sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen pb-16">
+
+  <!-- Cabecera -->
+  <header class="bg-white border-b border-slate-100 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-4xl mx-auto px-6 h-20 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="bg-blue-600 text-white font-extrabold px-3 py-1.5 rounded-xl text-lg shadow-md">A</span>
+        <div>
+          <span class="font-extrabold text-slate-800 text-lg block tracking-tight">Asisteo Docs</span>
+          <span class="text-xs text-slate-400 font-semibold uppercase tracking-wider block -mt-1">Guías de Usuario</span>
+        </div>
+      </div>
+      <a href="../README.md" class="text-xs font-bold text-blue-600 hover:underline">Volver al Proyecto</a>
+    </div>
+  </header>
+
+  <!-- Contenedor Principal -->
+  <main class="max-w-4xl mx-auto px-6 mt-10">
+    <div class="bg-white rounded-3xl border border-slate-100 p-8 md:p-12 shadow-xl shadow-slate-200/40">
+      
+      <!-- Título de la Guía -->
+      <div class="border-b border-slate-100 pb-6 mb-8">
+        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-100 uppercase tracking-wider mb-3">
+          Documento Oficial
+        </span>
+        <h1 class="text-3xl md:text-4xl font-black text-slate-900 tracking-tight leading-tight">
+          Manual de Usuario Principal - Asisteo
+        </h1>
+        <p class="text-slate-500 font-medium mt-2">
+          Guía práctica de uso para administradores y profesores de academias locales.
+        </p>
+      </div>
+
+      <!-- Tabla de Contenidos Rápida -->
+      <div class="bg-slate-50 border border-slate-100 rounded-2xl p-6 mb-10">
+        <h3 class="font-bold text-sm text-slate-700 uppercase tracking-wider mb-3">Índice del Manual</h3>
+        <ul class="space-y-1.5 text-sm font-semibold text-blue-600">
+          <li><a href="#login" class="hover:underline">1. Registro e Inicio de Sesión</a></li>
+          <li><a href="#alumnos" class="hover:underline">2. Gestión de Alumnos y Soft Delete</a></li>
+          <li><a href="#clases" class="hover:underline">3. Gestión de Clases y Grupos</a></li>
+          <li><a href="#asistencia" class="hover:underline">4. Control de Asistencia y Alerta de WhatsApp</a></li>
+          <li><a href="#historico" class="hover:underline">5. Histórico de Asistencias</a></li>
+          <li><a href="#cobros" class="hover:underline">6. Configuración de Cobros y Stripe</a></li>
+        </ul>
+      </div>
+
+      <!-- Contenido en Secciones -->
+      <article class="space-y-12">
+        
+        <!-- Sección 1 -->
+        <section id="login" class="scroll-mt-24 space-y-4">
+          <h2 class="text-xl md:text-2xl font-extrabold text-slate-900 flex items-center space-x-2">
+            <span class="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center text-sm font-black">1</span>
+            <span>Registro e Inicio de Sesión</span>
+          </h2>
+          <p class="text-slate-600 leading-relaxed text-sm">
+            Asisteo cuenta con una pantalla de acceso unificada en la ruta <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-xs">/login</code>. Desde esta pantalla, tanto el administrador como los profesores acceden a su respectivo entorno de gestión.
+          </p>
+          <div class="bg-blue-50/50 border border-blue-100 rounded-2xl p-5 space-y-2 text-sm text-slate-700">
+            <h4 class="font-bold text-blue-800">📌 Accesos Rápidos para Demostraciones</h4>
+            <p>
+              Puedes utilizar los botones de **Acceso Demo** para entrar directamente sin registrarte:
+            </p>
+            <ul class="list-disc pl-5 mt-1 space-y-1">
+              <li><strong>Administrador:</strong> Entra con permisos completos sobre la academia de pruebas.</li>
+              <li><strong>Profesor:</strong> Entra a la interfaz de pase de lista restringida para sus clases.</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- Sección 2 -->
+        <section id="alumnos" class="scroll-mt-24 space-y-4">
+          <h2 class="text-xl md:text-2xl font-extrabold text-slate-900 flex items-center space-x-2">
+            <span class="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center text-sm font-black">2</span>
+            <span>Gestión de Alumnos y Borrado Lógico</span>
+          </h2>
+          <p class="text-slate-600 leading-relaxed text-sm">
+            En la sección <strong>Alumnos</strong>, el administrador tiene control total del catálogo de estudiantes. Se implementa un mecanismo de <strong>borrado lógico (soft delete)</strong>: al eliminar un estudiante, este no desaparece físicamente de la base de datos, sino que se marca como inactivo. Esto preserva de manera segura los registros de asistencia históricos asociados al alumno.
+          </p>
+          <ul class="list-disc pl-5 text-slate-600 text-sm space-y-2">
+            <li><strong>Filtros Financieros:</strong> Clasifica de forma inmediata a los alumnos en <em>Todos</em>, <em>Al día</em> (pagados) o <em>Impagos</em>.</li>
+            <li><strong>Gestión de Contacto:</strong> Introduce el número de teléfono con el código de prefijo internacional (ej: <code>+34600123456</code>) para que las alertas automáticas funcionen correctamente.</li>
+          </ul>
+        </section>
+
+        <!-- Seccion 3 -->
+        <section id="clases" class="scroll-mt-24 space-y-4">
+          <h2 class="text-xl md:text-2xl font-extrabold text-slate-900 flex items-center space-x-2">
+            <span class="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center text-sm font-black">3</span>
+            <span>Gestión de Clases y Grupos</span>
+          </h2>
+          <p class="text-slate-600 leading-relaxed text-sm">
+            Los grupos representan las diferentes materias o horarios disponibles en la academia. El administrador crea los grupos, define los horarios correspondientes y les asigna un profesor de la academia. También inscribe alumnos activos en cada grupo seleccionándolos desde una lista desplegable inteligente.
+          </p>
+        </section>
+
+        <!-- Seccion 4 -->
+        <section id="asistencia" class="scroll-mt-24 space-y-4">
+          <h2 class="text-xl md:text-2xl font-extrabold text-slate-900 flex items-center space-x-2">
+            <span class="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center text-sm font-black">4</span>
+            <span>Control de Asistencia y WhatsApp</span>
+          </h2>
+          <p class="text-slate-600 leading-relaxed text-sm">
+            Los profesores y administradores pueden pasar lista. Al seleccionar un grupo y hacer clic en <strong>Pasar Lista</strong>:
+          </p>
+          <ol class="list-decimal pl-5 text-slate-600 text-sm space-y-2">
+            <li>Selecciona la fecha de la clase (la fecha por defecto se calcula basándose en la hora de tu zona horaria local).</li>
+            <li>Marca cada alumno como <strong>Presente</strong>, <strong>Ausente</strong> o <strong>Justificado</strong>.</li>
+            <li>Si marcas a un alumno como <strong>Ausente</strong>, se activará un botón de WhatsApp al lado de su nombre. Al presionarlo, el sistema abrirá automáticamente una pestaña de <strong>WhatsApp Web</strong> pre-cargando el mensaje oficial en español con la información de la falta.</li>
+            <li>Haz clic en <strong>Guardar Registro</strong> para consolidar las asistencias del día.</li>
+          </ol>
+        </section>
+
+        <!-- Seccion 5 -->
+        <section id="historico" class="scroll-mt-24 space-y-4">
+          <h2 class="text-xl md:text-2xl font-extrabold text-slate-900 flex items-center space-x-2">
+            <span class="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center text-sm font-black">5</span>
+            <span>Histórico de Asistencias</span>
+          </h2>
+          <p class="text-slate-600 leading-relaxed text-sm">
+            La sección <strong>Historial Asistencia</strong> permite auditar todas las inasistencias acumuladas. Puedes filtrar los registros seleccionando un rango de fechas y un grupo específico. En caso de inasistencias antiguas que requieran seguimiento, se dispone de un atajo para volver a enviar el aviso de WhatsApp Web al tutor del alumno.
+          </p>
+        </section>
+
+        <!-- Seccion 6 -->
+        <section id="cobros" class="scroll-mt-24 space-y-4">
+          <h2 class="text-xl md:text-2xl font-extrabold text-slate-900 flex items-center space-x-2">
+            <span class="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center text-sm font-black">6</span>
+            <span>Configuración de Cobros y Suscripción</span>
+          </h2>
+          <p class="text-slate-600 leading-relaxed text-sm">
+            Exclusivo para el rol de <strong>Administrador</strong>:
+          </p>
+          <ul class="list-disc pl-5 text-slate-600 text-sm space-y-2">
+            <li><strong>Configuración del ciclo:</strong> Indica en qué día del mes (del 1 al 28) los cobros de todos los alumnos activos de la academia deben pasar automáticamente a estado <em>Impago</em> para un nuevo ciclo.</li>
+            <li><strong>Reinicio Manual:</strong> Permite forzar el paso de todos los estudiantes a <em>Impago</em> en cualquier momento del mes.</li>
+            <li><strong>Simulador Stripe:</strong> Permite simular los Webhooks de pago de Stripe (cambiando los planes y estados de suscripción de la academia) para verificar el bloqueo visual o la visualización de la suscripción.</li>
+          </ul>
+        </section>
+
+      </article>
+
+    </div>
+  </main>
+
+  <!-- Pie de página -->
+  <footer class="text-center text-xs text-slate-400 font-semibold mt-10">
+    <p>© Asisteo Docs. Manual Oficial del MVP.</p>
+  </footer>
+
+</body>
+</html>
